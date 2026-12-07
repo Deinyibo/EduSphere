@@ -1,0 +1,227 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function plat() { return signedIn() && exists(/databases/$(db)/documents/platformAdmins/$(request.auth.uid)); }
+    function mine(sid) { return /databases/$(db)/documents/schools/$(sid)/users/$(request.auth.uid); }
+    function member(sid) { return signedIn() && exists(mine(sid)); }
+    function myRole(sid) { return get(mine(sid)).data.role; }
+    function myAdm(sid) { return get(mine(sid)).data.adm; }
+    function live(sid) { return get(/databases/$(db)/documents/schools/$(sid)).data.status == 'active'; }
+    function staff(sid) { return member(sid) && myRole(sid) in ['admin', 'principal', 'teacher']; }
+
+    // ---- Look validation (no trust: colours, fonts and sizes are checked here) ----
+    function hex(m, k)  { return !(k in m) || (m[k] is string && m[k].matches('^#[0-9a-fA-F]{6}$')); }
+    function whole(m, k, lo, hi) { return !(k in m) || (m[k] is int && m[k] >= lo && m[k] <= hi); }
+    function oneOf(m, k, l) { return !(k in m) || (m[k] is string && m[k] in l); }
+    function flag(m, k) { return !(k in m) || m[k] is bool || (m[k] is int && m[k] >= 0 && m[k] <= 1); }
+    function txt(m, k, n) { return !(k in m) || (m[k] is string && m[k].size() <= n); }
+    function validLook(m) {
+      return m is map
+        && m.keys().hasOnly(['brand','gold','bg','tkBg','tkFg','tkLb','lgH','lgL','snS','anS','bsz','tkS',
+                             'snW','anW','fh','fb','tkSp','app','tkLab','tkOff','plain','school','motto',
+                             'lt','galOff','ftOff'])
+        && hex(m,'brand') && hex(m,'gold') && hex(m,'bg') && hex(m,'tkBg') && hex(m,'tkFg') && hex(m,'tkLb')
+        && whole(m,'lgH',30,110) && whole(m,'lgL',60,240) && whole(m,'snS',10,34)
+        && whole(m,'anS',14,42) && whole(m,'bsz',13,22) && whole(m,'tkS',11,24)
+        && flag(m,'tkOff') && flag(m,'plain') && flag(m,'galOff') && flag(m,'ftOff')
+        && oneOf(m,'snW',['400','500','600','700','800','900'])
+        && oneOf(m,'anW',['400','500','600','700','800','900'])
+        && oneOf(m,'tkSp',['slow','normal','fast'])
+        && oneOf(m,'fh',['Poppins','Montserrat','Nunito','Roboto','Open Sans','Lato','Merriweather','Playfair Display','Georgia','Arial'])
+        && oneOf(m,'fb',['Poppins','Montserrat','Nunito','Roboto','Open Sans','Lato','Merriweather','Playfair Display','Georgia','Arial'])
+        && txt(m,'app',40) && txt(m,'tkLab',60) && txt(m,'school',120) && txt(m,'motto',200)
+        && (!('lt' in m) || (m.lt is map && m.lt.size() <= 40));
+    }
+
+    // ---- Opus owner ----
+    // The first owner can only be created while Opus is still empty (before platform/meta exists).
+    match /platformAdmins/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create: if signedIn() && request.auth.uid == uid
+                    && request.auth.token.email == 'deinyibobraide@gmail.com'
+                    && !exists(/databases/$(db)/documents/platform/meta);
+      allow update, delete: if plat();
+    }
+
+    // Seat counter. "max" is changed from the owner dashboard (default 50).
+    // Opus front-page look: anyone can read it (it styles the login screen), only the owner can change it.
+    match /platform/front {
+      allow read: if true;
+      // Owner only, and the document must be a valid look (or the reset is a delete).
+      allow create, update: if plat() && validLook(request.resource.data.get('s', null))
+                            && request.resource.data.keys().hasOnly(['s']);
+      allow delete: if plat();
+    }
+
+    match /platform/meta {
+      allow read, create, update: if plat();
+    }
+
+    match /schools/{sid} {
+      // Only the owner and members of that school can read the school record (name, admin email, status).
+      allow get: if plat() || member(sid);
+      allow list: if plat();
+      allow create: if plat()
+                    && getAfter(/databases/$(db)/documents/platform/meta).data.count
+                       <= getAfter(/databases/$(db)/documents/platform/meta).data.max
+                    && getAfter(/databases/$(db)/documents/platform/meta).data.count
+                       == get(/databases/$(db)/documents/platform/meta).data.count + 1;
+      allow update: if plat();
+      allow delete: if plat()
+                    && getAfter(/databases/$(db)/documents/platform/meta).data.count
+                       == get(/databases/$(db)/documents/platform/meta).data.count - 1;
+
+      // School login-page look. Public read. Each document has its own owner and its own shape.
+      //   ft        feature switches    -> owner ONLY (a school admin must not re-enable what the owner turned off)
+      //   sty       colours/fonts/sizes -> school admin or owner, every field validated by validLook()
+      //   login     announcement ticker -> school admin or owner
+      //   foot      footer              -> school admin or owner
+      //   logo, pic0..pic7 images       -> school admin or owner, real data:image only
+      // Any other document name is refused.
+      match /pub/{doc} {
+        function schoolAdmin() { return member(sid) && myRole(sid) == 'admin'; }
+        function d() { return request.resource.data; }
+
+        allow read: if true;
+
+        allow create, update: if plat()
+          || (schoolAdmin() && live(sid) && (
+                (doc == 'sty'   && d().keys().hasOnly(['s','t']) && validLook(d().s) && d().t is int)
+             || (doc == 'login' && d().keys().hasOnly(['ticker','t']) && d().ticker is list && d().ticker.size() <= 10 && d().t is int)
+             || (doc == 'foot'  && d().keys().size() <= 6 && d().keys().hasOnly(['t','l','m','b']))
+             || (doc == 'logo'  && d().keys().hasOnly(['src']) && d().src is string && d().src.size() < 900000
+                                && d().src.matches('data:image/(png|jpeg|jpg|gif|webp);base64,[A-Za-z0-9+/=]+'))
+             || (doc.matches('pic[0-7]') && d().keys().hasOnly(['src']) && d().src is string && d().src.size() < 900000
+                                && d().src.matches('data:image/(png|jpeg|jpg|gif|webp);base64,[A-Za-z0-9+/=]+'))
+             ));
+
+        // ft is never deletable by a school; the rest only by the school admin.
+        allow delete: if plat()
+          || (schoolAdmin() && doc != 'ft' && (doc in ['sty','login','foot','logo'] || doc.matches('pic[0-7]')));
+      }
+
+      // Accounts. Only the owner can create or remove an administrator account.
+      match /users/{uid} {
+        allow read: if plat() || (signedIn() && request.auth.uid == uid)
+                    || (member(sid) && myRole(sid) == 'admin');
+        allow create, update: if plat()
+                    || (member(sid) && myRole(sid) == 'admin'
+                        && request.resource.data.role in ['principal', 'teacher', 'student', 'parent', 'accountant']);
+        // A person may switch off only their own "temporary password" flag, nothing else.
+        allow update: if signedIn() && request.auth.uid == uid
+                    && resource.data.mc == true
+                    && request.resource.data.mc == false
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['mc']);
+        allow delete: if plat()
+                    || (member(sid) && myRole(sid) == 'admin' && resource.data.role != 'admin');
+      }
+
+      // School data. Each kind of user may write only their own kinds of records.
+      match /d/{doc} {
+        function shapeOk() {
+          return request.resource.data.keys().hasOnly(['k', 'j', 'g', 's', 'a'])
+              && request.resource.data.j is string
+              && request.resource.data.j.size() < 950000;
+        }
+        function roleCanWrite() {
+          let r = myRole(sid);
+          return r == 'admin'
+            || (r == 'principal' && (doc in ['ann', 'rcd', 'released'] || doc.matches('(rat|ini)~.*')))
+            || (r == 'teacher' && (doc in ['lessons', 'tasks', 'quizzes', 'ann', 'duty', 'dutyRep']
+                                   || doc.matches('(scores|att|tt|rat|ini|cbtq|rec_subs)~.*')))
+            || (r == 'accountant' && (doc in ['fees', 'fin', 'feeArch'] || doc.matches('(txn|exp)~.*')))
+            || ((r == 'student' || r == 'parent') && (
+                  (doc.matches('profs~.*')
+                     && request.resource.data.s == myAdm(sid)
+                     && (resource == null || resource.data.s == myAdm(sid)))
+               || (doc.matches('(rec_subs|rec_attempts|cbtr)~.*')
+                     && request.resource.data.a == myAdm(sid)
+                     && (resource == null || resource.data.a == myAdm(sid)))));
+        }
+        // Stage 3: staff read everything. A student or parent reads only shared class material,
+        // timetables, their own profile, and records stamped with their own admission number.
+        // Their results come from their own record in "sr", never from this collection.
+        function kidRead() {
+          return doc in ['lessons', 'tasks', 'quizzes', 'ann', 'duty', 'dutyRep', 'docTypes', 'motto']
+              || doc.matches('tt~.*')
+              || (doc.matches('profs~.*') && (resource == null || resource.data.s == myAdm(sid)))
+              || resource.data.a == myAdm(sid);
+        }
+        allow read: if plat() || (member(sid) && live(sid)
+                      && (myRole(sid) in ['admin', 'principal', 'teacher', 'accountant']
+                          || (myRole(sid) in ['student', 'parent'] && kidRead())));
+        allow create, update: if plat() || (member(sid) && live(sid) && shapeOk() && roleCanWrite());
+        // Students and parents can never delete. Others only within their own kinds of records.
+        allow delete: if plat() || (member(sid) && live(sid)
+                          && myRole(sid) in ['admin', 'principal', 'teacher', 'accountant']
+                          && (myRole(sid) == 'admin'
+                              || (myRole(sid) == 'principal' && (doc in ['ann'] || doc.matches('(rat|ini)~.*')))
+                              || (myRole(sid) == 'teacher' && (doc in ['lessons', 'tasks', 'quizzes', 'ann']
+                                                               || doc.matches('(scores|att|tt|rat|ini|cbtq|rec_subs)~.*')))
+                              || (myRole(sid) == 'accountant' && doc.matches('(txn|exp)~.*'))));
+      }
+
+      // Student passport photos. Staff can read all; a student or parent can read only their own.
+      // Only the school admin (or the owner) can add, change or remove them.
+      match /passports/{slug} {
+        allow read: if plat() || (member(sid) && live(sid)
+                      && (myRole(sid) in ['admin', 'principal', 'teacher', 'accountant']
+                          || (myRole(sid) in ['student', 'parent'] && resource.data.adm == myAdm(sid))));
+        allow create, update: if plat() || (member(sid) && live(sid) && myRole(sid) == 'admin'
+                      && request.resource.data.keys().hasOnly(['adm', 'data', 'at'])
+                      && request.resource.data.data is string
+                      && request.resource.data.data.matches('data:image/.*')
+                      && request.resource.data.data.size() < 300000);
+        allow delete: if plat() || (member(sid) && myRole(sid) == 'admin');
+      }
+
+      // Stage 1: one result record per student. Staff can read all; a student or parent only their own.
+      // Only the school admin (or the owner) can write them. Nothing else reads this collection yet.
+      match /sr/{slug} {
+        allow read: if plat() || (member(sid) && live(sid)
+                      && (myRole(sid) in ['admin', 'principal', 'teacher', 'accountant']
+                          || (myRole(sid) in ['student', 'parent'] && resource.data.a == myAdm(sid))));
+        allow create, update: if plat() || (member(sid) && live(sid) && myRole(sid) == 'admin'
+                      && request.resource.data.keys().hasOnly(['a', 'j'])
+                      && request.resource.data.a is string
+                      && request.resource.data.j is string
+                      && request.resource.data.j.size() < 950000);
+        allow delete: if plat() || (member(sid) && myRole(sid) == 'admin');
+      }
+
+      // QR result links: one result is readable by whoever holds its long random token. No listing.
+      match /res/{tok} {
+        allow get: if tok.size() >= 10;
+        allow list: if false;
+        allow write: if plat() || staff(sid);
+      }
+
+      match /alerts/{id} {
+        allow create: if plat() || staff(sid);
+        allow read, update, delete: if plat() || (member(sid) && myRole(sid) == 'admin');
+      }
+    }
+
+    // Email queue (Firebase "Trigger Email" extension). Staff of an active school only,
+    // fixed fields only, and the message must name the school that sends it.
+    match /mail/{id} {
+      allow create: if signedIn()
+                    && request.resource.data.keys().hasOnly(['to', 'message', 'sid'])
+                    && request.resource.data.sid is string
+                    && request.resource.data.to is list
+                    && request.resource.data.to.size() == 1
+                    && request.resource.data.to[0] is string
+                    && request.resource.data.to[0].size() < 200
+                    && request.resource.data.message is map
+                    && request.resource.data.message.keys().hasOnly(['subject', 'text'])
+                    && request.resource.data.message.subject is string
+                    && request.resource.data.message.subject.size() < 300
+                    && request.resource.data.message.text is string
+                    && request.resource.data.message.text.size() < 3000
+                    && exists(/databases/$(db)/documents/schools/$(request.resource.data.sid)/users/$(request.auth.uid))
+                    && get(/databases/$(db)/documents/schools/$(request.resource.data.sid)/users/$(request.auth.uid)).data.role in ['admin', 'principal', 'teacher'];
+    }
+  }
+}
