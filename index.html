@@ -2422,7 +2422,10 @@ var LG={prev:"",role:"teacher",code:null,u:"",want:"",goPics:false};
 var LK=(function(){var q=location.search,r={school:"",owner:false},m=/[?&]school=([^&#]+)/i.exec(q);
  if(m){var c=canonCode(decodeURIComponent(m[1]));if(c&&c!=="edusphere")r.school=c}
  if(!r.school&&/[?&]owner(=|&|#|$)/i.test(q))r.owner=true;return r})();
-try{if(LK.owner&&!EDU_PLAT)setSchool("edusphere");
+var OWN=false;try{OWN=localStorage.getItem("edusphere-owner")==="1"}catch(e){}
+function setOwn(){if(!OWN){OWN=true;try{localStorage.setItem("edusphere-owner","1")}catch(e){}}}
+if(LK.owner)setOwn();
+try{if(!LK.school&&(LK.owner||OWN)&&!EDU_PLAT)setSchool("edusphere");
 else if(LK.school&&(EDU_PLAT||SID!==LK.school))setSchool(LK.school);}catch(e){}
 (function w(n){if(!FB.db){if(n<40)setTimeout(function(){w(n+1)},500);return}if(!EDU_PLAT&&SID&&!PUB.pics.length&&!PUB.ticker.length)pubLoad()})(0);
 (function(){
@@ -2435,7 +2438,7 @@ function card(){
  var o=Object.keys(LAB).map(function(k){return'<option value="'+k+'"'+(k===role?" selected":"")+'>'+LAB[k]+'</option>'}).join("");
  var lock=!!LK.school;
  return'<div class="card lgx" id="lgx">'+(LK.owner||LK.school?'':'')+'<div class="lgx-seg" role="group" aria-label="Choose your login"><button type="button" class="on" aria-pressed="true" disabled>'+(own?"\u2B50 EduSphere owner":"\uD83C\uDFEB School login")+'</button></div>'
- +(own?'<div class="lgx-own"><b>EduSphere owner (super admin)</b><br>No school code needed. Only the EduSphere owner can log in here.</div><input type="hidden" id="sid" value="edusphere"><input type="hidden" id="role" value="staff">'
+ +(own?'<div class="lgx-own"><b>EduSphere owner (super admin)</b><br>No school code needed. Only the EduSphere owner can log in here.</div><button type="button" class="lnk" style="margin:-4px 0 10px;color:var(--brand)" onclick="lgMode(\'school\')">Not the owner? Go to school login</button><input type="hidden" id="sid" value="edusphere"><input type="hidden" id="role" value="staff">'
  :'<label for="sid">School code</label><input id="sid" value="'+h(lock?LK.school:code)+'" placeholder="EduSphere-SCH001" autocapitalize="none" spellcheck="false" autocomplete="off" oninput="LG.code=this.value"'+(lock?' readonly':'')+'><p class="note" style="margin:4px 0 12px">'+(lock?'This is your school\u2019s own login page.':'Your school gives you this code. It looks like EduSphere-SCH001.')+'</p><label for="lgrole">I am a</label><select id="lgrole" onchange="lgRole()">'+o+'</select><input type="hidden" id="role" value="'+(kid?role:"staff")+'">')
  +'<label for="u" id="ulab">Email</label><input id="u" autocomplete="username" autocapitalize="none" spellcheck="false" value="'+h(LG.u)+'" oninput="LG.u=this.value"><label for="p">Password</label><input id="p" type="password" autocomplete="current-password" onkeydown="if(event.key===\'Enter\')login()"><p class="note" id="uhint" style="margin:6px 0 0"></p>'
  +(FRESH?'<p class="note" style="color:var(--bad)">No saved school data was found on this link in this browser. If the school used the app before, open the same link in the same browser, or ask the administrator to restore the backup.</p>':'')
@@ -2466,12 +2469,14 @@ window.lgEditPics=function(){
  var u=$("u");if(u)u.focus();
 };
 var _lo=logout;
-logout=function(){_lo();if(LK.owner&&!EDU_PLAT)setSchool("edusphere");else if(LK.school&&(EDU_PLAT||SID!==LK.school))setSchool(LK.school)};
+logout=function(){var wo=PLAT.owner;if(wo)setOwn();_lo();if(!LK.school&&(LK.owner||OWN)&&!EDU_PLAT)setSchool("edusphere");else if(LK.school&&(EDU_PLAT||SID!==LK.school))setSchool(LK.school)};
 var _pp=platPaint;
-platPaint=function(){_pp();var m=document.querySelector("#app main");if(!m)return;
+platPaint=function(){_pp();setOwn();var m=document.querySelector("#app main");if(!m)return;
  var base=location.origin+location.pathname,row=function(n,l){return'<div style="margin:8px 0"><b>'+h(n)+'</b><div class="note" style="word-break:break-all">'+h(l)+'</div><button class="lnk" style="color:var(--brand)" onclick="lgCopy(this)" data-l="'+h(l)+'">Copy link</button></div>'};
  m.insertAdjacentHTML("beforeend",'<div class="card"><h3>Login links</h3><p class="note">Give each school its own link. It opens that school\u2019s login page with the code already filled in and no owner button. Keep the owner link private.</p>'+row("EduSphere owner (private)",base+"?owner")+(PLAT.list||[]).map(function(x){return row((x.name||x.id)+" \u00B7 "+x.id,base+"?school="+encodeURIComponent(x.id))}).join("")+'</div>')};
 window.lgCopy=function(b){var l=b.getAttribute("data-l");try{navigator.clipboard.writeText(l).then(function(){b.textContent="Copied"},function(){prompt("Copy this link",l)})}catch(e){prompt("Copy this link",l)}};
+var _po=platOpen;
+platOpen=function(id){setOwn();_po(id)};
 var _l=login;
 login=function(){
  var er=$("err");
