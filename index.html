@@ -3080,4 +3080,279 @@ acExpView=function(){
 
 var _rm9=roadmap;roadmap=function(){return PLAT.owner?_rm9():""};
 </script>
+<script>
+/* ==== ANALYTICS-PLUS-BEGIN: full school analytics with charts ==== */
+var ANX={v:"over",sc:"school",sv:"",dc:""};
+(function(){var st=document.createElement("style");st.textContent=
+".vz{--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--s6:#008a17;--s7:#6a4ce2;--s8:#ec4647;--g5:#0f4a96;--g4:#257de0;--g3:#519ced;--g2:#84b9f3;--g1:#ec4647}"+
+"@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .vz{--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;--s7:#9887ef;--s8:#eb6263;--g5:#9dc8f7;--g4:#6aabf1;--g3:#338ced;--g2:#1b64be;--g1:#eb6263}}"+
+":root[data-theme=dark] .vz{--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;--s7:#9887ef;--s8:#eb6263;--g5:#9dc8f7;--g4:#6aabf1;--g3:#338ced;--g2:#1b64be;--g1:#eb6263}"+
+".vzs{overflow-x:auto;-webkit-overflow-scrolling:touch}.vzs svg{display:block;min-width:100%;height:auto}.vz text{font-family:inherit}"+
+".vzl{display:flex;flex-wrap:wrap;gap:6px 16px;margin:6px 0 4px;font-size:.88rem}.vzl span{display:inline-flex;align-items:center;gap:6px}.vzl i{width:12px;height:12px;border-radius:3px;display:inline-block;flex:none}"+
+".vzk{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0}.vzk div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.vzk b{display:block;font-size:1.35rem;font-family:\"Bricolage Grotesque\",system-ui,sans-serif}.vzk small{color:var(--mute)}"+
+".vzr{display:flex;align-items:center;gap:8px;margin:6px 0}.vzr .p{flex:none;width:38px;font-weight:700}.vzr .n{flex:1;min-width:0}.vzr .n small{display:block;color:var(--mute)}.vzr .b{flex:none;width:90px;height:8px;border-radius:4px;background:var(--line);overflow:hidden}.vzr .b i{display:block;height:100%;background:var(--s1);border-radius:4px}.vzr .v{flex:none;width:52px;text-align:right;font-weight:700}"+
+".anb{margin:0;width:auto;border:1px solid var(--line);background:none;color:var(--ink);padding:8px 14px;border-radius:999px;font:inherit;cursor:pointer}.anb.on{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}.anb:focus-visible{outline:3px solid var(--gold);outline-offset:2px}.vzf li{margin:6px 0}@media print{nav,header,.noprint,#edusphereback{display:none!important}.card{break-inside:avoid;box-shadow:none}}";
+document.head.appendChild(st)})();
+
+/* ---------- chart helpers (plain SVG, no library) ---------- */
+function vzMax(mx){if(!(mx>0))return 8;var raw=mx/4,p=Math.pow(10,Math.floor(Math.log(raw)/Math.LN10)),u=[1,2,5,10];for(var i=0;i<u.length;i++)if(u[i]*p>=raw-1e-9)return u[i]*p*4;return 40*p}
+function vzFmt(v){return Math.abs(v)>=1e6?r2(v/1e6)+"M":Math.abs(v)>=1e4?Math.round(v/1e3)+"k":String(Math.round(v*10)/10)}
+function vzRound(x,y,w,hh,r){r=Math.min(r,w/2,hh);if(hh<=0)return"";return"M"+x+","+(y+hh)+"V"+(y+r)+"Q"+x+","+y+" "+(x+r)+","+y+"H"+(x+w-r)+"Q"+(x+w)+","+y+" "+(x+w)+","+(y+r)+"V"+(y+hh)+"Z"}
+function vzLeg(S){return S.length<2?"":'<div class="vzl">'+S.map(function(s){return'<span><i style="background:'+s.c+'"></i>'+h(s.n)+'</span>'}).join("")+'</div>'}
+function vzCol(i){return"var(--s"+(i%8+1)+")"}
+function vzAxes(W,H,pl,pt,pb,mx,fmt){var o="",ph=H-pt-pb;for(var k=0;k<=4;k++){var y=pt+ph-ph*k/4;o+='<line x1="'+pl+'" x2="'+(W-8)+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)" stroke-width="1"/><text x="'+(pl-6)+'" y="'+(y+4)+'" text-anchor="end" font-size="11" fill="var(--mute)">'+h((fmt||vzFmt)(mx*k/4))+'</text>'}return o}
+function vzXLab(L,pl,band,H,pb){var rot=L.length>5,o="";L.forEach(function(t,i){var x=pl+band*i+band/2,y=H-pb+16,s=String(t);if(s.length>14&&rot)s=s.slice(0,13)+"…";o+=rot?'<text transform="translate('+x+','+(y-4)+') rotate(-38)" text-anchor="end" font-size="11" fill="var(--mute)">'+h(s)+'</text>':'<text x="'+x+'" y="'+y+'" text-anchor="middle" font-size="11" fill="var(--mute)">'+h(s)+'</text>'});return o}
+/* vertical bars, one or several series (grouped) */
+function vzBar(L,S,o){o=o||{};if(!L.length)return'<p class="note">Nothing to show yet.</p>';
+ var mx=o.max||vzMax(Math.max.apply(null,[0].concat.apply([],S.map(function(s){return s.v})))),n=L.length,ns=S.length,pl=44,pt=16,pb=L.length>5?72:34,H=(o.h||250),band=Math.max(ns>1?54:40,34),W=pl+band*n+12,bw=Math.min(ns>1?20:34,(band-10)/ns),svg='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" role="img" aria-label="'+h(o.t||"Bar chart")+'">'+vzAxes(W,H,pl,pt,pb,mx,o.f),ph=H-pt-pb;
+ L.forEach(function(lb,i){S.forEach(function(s,j){var v=+s.v[i]||0,bh=ph*Math.min(v,mx)/mx,x=pl+band*i+(band-bw*ns-(ns-1)*3)/2+j*(bw+3),y=pt+ph-bh,t=lb+(ns>1?" ("+s.n+")":"")+": "+(o.f||vzFmt)(v)+(o.u||"");
+  svg+='<path d="'+vzRound(x,y,bw,bh,4)+'" fill="'+s.c+'"><title>'+h(t)+'</title></path>';
+  if(n*ns<=16&&v>0)svg+='<text x="'+(x+bw/2)+'" y="'+(y-4)+'" text-anchor="middle" font-size="10.5" fill="var(--ink)">'+h((o.f||vzFmt)(v))+'</text>'});});
+ svg+=vzXLab(L,pl,band,H,pb)+'</svg>';
+ return vzLeg(S)+'<div class="vzs">'+svg+'</div>'}
+/* 100% stacked bars */
+function vzStack(L,S,o){o=o||{};if(!L.length)return'<p class="note">Nothing to show yet.</p>';
+ var n=L.length,pl=44,pt=16,pb=L.length>5?72:34,H=260,band=48,W=pl+band*n+12,bw=30,ph=H-pt-pb,svg='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" role="img" aria-label="'+h(o.t||"Stacked bar chart")+'">'+vzAxes(W,H,pl,pt,pb,100,function(v){return v+"%"});
+ L.forEach(function(lb,i){var tot=S.reduce(function(a,s){return a+(+s.v[i]||0)},0),y=pt+ph;if(!tot)return;
+  S.forEach(function(s){var v=+s.v[i]||0;if(!v)return;var hh=ph*v/tot;y-=hh;svg+='<rect x="'+(pl+band*i+(band-bw)/2)+'" y="'+y+'" width="'+bw+'" height="'+Math.max(0,hh)+'" fill="'+s.c+'" stroke="var(--card)" stroke-width="2"><title>'+h(lb+" - "+s.n+": "+v+" ("+Math.round(v*100/tot)+"%)")+'</title></rect>'})});
+ svg+=vzXLab(L,pl,band,H,pb)+'</svg>';return vzLeg(S)+'<div class="vzs">'+svg+'</div>'}
+/* line chart */
+function vzLine(L,S,o){o=o||{};if(L.length<1)return'<p class="note">Nothing to show yet.</p>';
+ var mx=o.max||vzMax(Math.max.apply(null,[0].concat.apply([],S.map(function(s){return s.v.map(function(x){return x||0})})))),n=L.length,pl=44,pt=16,pb=L.length>5?72:34,H=250,band=Math.max(L.length>12?26:56,26),W=Math.max(320,pl+band*n+12),ph=H-pt-pb,bd=(W-pl-12)/n,
+ svg='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" role="img" aria-label="'+h(o.t||"Line chart")+'">'+vzAxes(W,H,pl,pt,pb,mx,o.f);
+ S.forEach(function(s){var pts=[];s.v.forEach(function(v,i){if(v===null||v===undefined)return;pts.push([pl+bd*i+bd/2,pt+ph-ph*Math.min(v,mx)/mx,v,i])});
+  if(pts.length>1)svg+='<polyline fill="none" stroke="'+s.c+'" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="'+pts.map(function(p){return p[0]+","+p[1]}).join(" ")+'"/>';
+  pts.forEach(function(p){svg+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4.5" fill="'+s.c+'" stroke="var(--card)" stroke-width="2"><title>'+h(L[p[3]]+(S.length>1?" ("+s.n+")":"")+": "+(o.f||vzFmt)(p[2])+(o.u||""))+'</title></circle>';
+   if(n<=8&&S.length<=3)svg+='<text x="'+p[0]+'" y="'+(p[1]-9)+'" text-anchor="middle" font-size="10.5" fill="var(--ink)">'+h((o.f||vzFmt)(p[2]))+'</text>'})});
+ svg+=vzXLab(L,pl,bd,H,pb)+'</svg>';return vzLeg(S)+'<div class="vzs">'+svg+'</div>'}
+/* pie / donut with a legend that carries the numbers */
+function vzPie(I,o){o=o||{};I=I.filter(function(x){return x.v>0});var T=I.reduce(function(a,x){return a+x.v},0);if(!T)return'<p class="note">Nothing to show yet.</p>';
+ var R=84,r=50,cx=100,cy=100,a0=-Math.PI/2,svg='<svg viewBox="0 0 200 200" width="190" height="190" role="img" aria-label="'+h(o.t||"Pie chart")+'" style="flex:none;min-width:0">';
+ if(I.length===1)svg+='<circle cx="'+cx+'" cy="'+cy+'" r="'+((R+r)/2)+'" fill="none" stroke="'+I[0].c+'" stroke-width="'+(R-r)+'"><title>'+h(I[0].n+": "+I[0].v)+'</title></circle>';
+ else I.forEach(function(x){var a1=a0+2*Math.PI*x.v/T,lg=a1-a0>Math.PI?1:0,p=function(a,rr){return(cx+rr*Math.cos(a)).toFixed(2)+","+(cy+rr*Math.sin(a)).toFixed(2)};
+  svg+='<path d="M'+p(a0,R)+" A"+R+","+R+" 0 "+lg+" 1 "+p(a1,R)+" L"+p(a1,r)+" A"+r+","+r+" 0 "+lg+" 0 "+p(a0,r)+'Z" fill="'+x.c+'" stroke="var(--card)" stroke-width="2"><title>'+h(x.n+": "+x.v+" ("+Math.round(x.v*100/T)+"%)")+'</title></path>';a0=a1});
+ svg+='<text x="100" y="98" text-anchor="middle" font-size="22" font-weight="700" fill="var(--ink)">'+h(o.c!==undefined?o.c:(o.f?o.f(T):T))+'</text><text x="100" y="116" text-anchor="middle" font-size="11" fill="var(--mute)">'+h(o.l||"total")+'</text></svg>';
+ return'<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">'+svg+'<div style="flex:1;min-width:150px">'+I.map(function(x){return'<div class="vzr" style="margin:4px 0"><i style="width:12px;height:12px;border-radius:3px;background:'+x.c+';flex:none"></i><span class="n">'+h(x.n)+'</span><b>'+(o.f?o.f(x.v):x.v)+'</b><span class="note" style="width:40px;text-align:right">'+Math.round(x.v*100/T)+'%</span></div>'}).join("")+'</div></div>'}
+/* heat table: darker blue = higher */
+function vzHeat(RL,CL,M){var all=[];M.forEach(function(r){r.forEach(function(v){if(v!==null)all.push(v)})});if(!all.length)return'<p class="note">Nothing to show yet.</p>';var lo=Math.min.apply(null,all),hi=Math.max.apply(null,all);
+ return'<div class="tw"><table><tr><th></th>'+CL.map(function(c){return'<th>'+h(c)+'</th>'}).join("")+'</tr>'+RL.map(function(rl,i){return'<tr><td><b>'+h(rl)+'</b></td>'+M[i].map(function(v){if(v===null)return'<td style="color:var(--mute)">-</td>';var a=hi>lo?(v-lo)/(hi-lo):.5;return'<td style="background:color-mix(in srgb,var(--s1) '+Math.round(a*55)+'%,var(--card));text-align:center">'+v+'</td>'}).join("")+'</tr>'}).join("")+'</table></div><p class="note">Darker blue means a higher average. Shown as percent.</p>'}
+function vzCard(t,body,note){return'<div class="card vz"><h3>'+h(t)+'</h3>'+(note?'<p class="note">'+note+'</p>':'')+body+'</div>'}
+
+/* ---------- data ---------- */
+function anLevel(c){var m=/^(.*?\d+)/.exec(String(c));return m?m[1].replace(/\s+/g," ").trim():String(c)}
+function anAvg(a){return a.length?r2(a.reduce(function(x,y){return x+y},0)/a.length):0}
+function anPass(a){return a.length?Math.round(a.filter(function(x){return x>=40}).length*100/a.length):0}
+function anData(){
+ var A={cls:{},stu:[],ent:[],subs:{},lv:{},levels:[]},seen={};
+ D.classes.forEach(function(c){
+  var O=overall(c),lv=anLevel(c);if(!seen[lv]){seen[lv]=1;A.levels.push(lv)}
+  var st=D.students.filter(function(s){return s.cls===c});
+  A.cls[c]={c:c,lv:lv,n:st.length,m:st.filter(function(s){return s.sex==="M"}).length,f:st.filter(function(s){return s.sex==="F"}).length,subs:O.subs,rows:[]};
+  O.rows.forEach(function(o){
+   var sp={},cnt=0;O.subs.forEach(function(sj){var x=O.per[sj].filter(function(z){return z.s.adm===o.s.adm})[0];if(x&&x.total>0){sp[sj]=mvPct(x);cnt++;A.ent.push({s:o.s,c:c,lv:lv,sj:sj,p:mvPct(x)})}});
+   var r={s:o.s,c:c,lv:lv,pct:o.pct,sp:sp,k:cnt,has:cnt>0,sex:o.s.sex};
+   A.stu.push(r);A.cls[c].rows.push(r)});
+  A.cls[c].act=A.cls[c].rows.filter(function(r){return r.has});
+ });
+ A.act=A.stu.filter(function(r){return r.has});
+ A.sj=[];D.subjects.forEach(function(sj){var e=A.ent.filter(function(x){return x.sj===sj});if(e.length)A.sj.push({sj:sj,e:e,avg:anAvg(e.map(function(x){return x.p})),ps:anPass(e.map(function(x){return x.p})),n:e.length})});
+ return A;
+}
+function anRank(list,key){list=list.slice().sort(function(a,b){return b[key]-a[key]});list.forEach(function(x){x.pos=1+list.filter(function(y){return y[key]>x[key]}).length});return list}
+function anTopRows(list,key,n){var L=anRank(list,key).slice(0,n||5);if(!L.length)return'<p class="note">No scores yet.</p>';
+ return L.map(function(x){var nm=x.s?x.s.name:x.name;return'<div class="vzr"><span class="p">'+ord(x.pos)+'</span><span class="n"><b>'+h(nm)+'</b><small>'+h(x.c||"")+(x.k?' · '+x.k+' subjects':'')+'</small></span><span class="b"><i style="width:'+Math.min(100,x[key])+'%"></i></span><span class="v">'+x[key]+'%</span></div>'}).join("")}
+function anTop(t,list,key,n,note){return'<div class="card vz"><h3>'+h(t)+'</h3>'+(note?'<p class="note">'+note+'</p>':'')+anTopRows(list,key,n)+'</div>'}
+function anSel(){return''}
+
+/* ---------- pages ---------- */
+function anTabs(){
+ var T=[["over","Overview"],["top","Top students"],["subj","Subjects"],["cls","Classes"],["trend","Over time"],["att","Attendance"],["help","Needs support"],["tch","Teachers"]];
+ if(SCH.fees!==false)T.push(["fee","Fees and money"]);
+ T.push(["cbt","CBT practice"]);
+ return'<div class="card noprint" style="padding:10px"><h2 style="margin:0 0 8px">Analytics</h2><div style="display:flex;flex-wrap:wrap;gap:6px">'+T.map(function(t){var on=ANX.v===t[0];return'<button class="anb'+(on?" on":"")+'" onclick="ANX.v=\''+t[0]+'\';render();window.scrollTo(0,0)">'+t[1]+'</button>'}).join("")+'</div><p style="margin:10px 0 0"><button class="lnk" style="color:var(--brand)" onclick="window.print()">Print this page</button> <button class="lnk" style="color:var(--brand)" onclick="anCsv()">Download full ranking (CSV)</button></p></div>'}
+function anCsv(){
+ var A=anData(),all=anRank(A.act,"pct"),rows=[["School position","Name","Admission no","Class","Level","Average %","Subjects scored"]];
+ all.forEach(function(r){rows.push([r.pos,r.s.name,r.s.adm,r.c,r.lv,r.pct,r.k])});
+ var q=function(v){return'"'+String(v).replace(/"/g,'""')+'"'},csv="﻿"+rows.map(function(r){return r.map(q).join(",")}).join("\r\n");
+ try{var u=URL.createObjectURL(new Blob([csv],{type:"text/csv"})),a=document.createElement("a");a.href=u;a.download="School-ranking-"+String(D.session).replace(/\W+/g,"-")+".csv";document.body.appendChild(a);a.click();a.remove()}catch(e){alert("Could not download the file on this device.")}
+}
+function anEmpty(A){return!A.act.length?'<div class="card"><p class="note">No scores have been entered yet, so there is nothing to analyse. Teachers enter scores under Scores. Student numbers and classes are shown below.</p></div>':""}
+
+function anOver(){
+ var A=anData(),tot=D.students.length,boys=D.students.filter(function(s){return s.sex==="M"}).length,girls=D.students.filter(function(s){return s.sex==="F"}).length,pcts=A.act.map(function(r){return r.pct}),avg=anAvg(pcts),ps=anPass(pcts),
+ dist={EXC:0,VG:0,G:0,P:0,F:0};A.act.forEach(function(r){dist[gr(r.pct)]++});
+ var cl=D.classes.filter(function(c){return A.cls[c].act.length}).map(function(c){return{c:c,avg:anAvg(A.cls[c].act.map(function(r){return r.pct})),ps:anPass(A.cls[c].act.map(function(r){return r.pct}))}}),
+ sb=A.sj.slice().sort(function(a,b){return b.avg-a.avg});
+ var f=[];
+ if(cl.length){var bc=cl.slice().sort(function(a,b){return b.avg-a.avg});f.push("<b>"+h(bc[0].c)+"</b> has the highest class average ("+bc[0].avg+"%).");if(bc.length>1)f.push("<b>"+h(bc[bc.length-1].c)+"</b> has the lowest ("+bc[bc.length-1].avg+"%).")}
+ if(sb.length>1){f.push("Strongest subject: <b>"+h(sb[0].sj)+"</b> ("+sb[0].avg+"%). Weakest: <b>"+h(sb[sb.length-1].sj)+"</b> ("+sb[sb.length-1].avg+"%, pass rate "+sb[sb.length-1].ps+"%).")}
+ var bp=A.act.filter(function(r){return r.sex==="M"}).map(function(r){return r.pct}),gp=A.act.filter(function(r){return r.sex==="F"}).map(function(r){return r.pct});
+ if(bp.length&&gp.length){var d=r2(anAvg(gp)-anAvg(bp));f.push(d===0?"Girls and boys have the same average.":(d>0?"Girls":"Boys")+" lead by <b>"+Math.abs(d)+" points</b> on average ("+(d>0?"girls "+anAvg(gp)+"% against boys "+anAvg(bp):"boys "+anAvg(bp)+"% against girls "+anAvg(gp))+"%).")}
+ var risk=A.act.filter(function(r){return r.pct<40}).length;if(A.act.length)f.push("<b>"+risk+"</b> student"+(risk===1?"":"s")+" ("+Math.round(risk*100/A.act.length)+"%) average below the 40% pass mark.");
+ var at=anAttAll();if(at.has)f.push("School attendance is <b>"+at.pct+"%</b>.");
+ var h0=anEmpty(A)+'<div class="card vz"><h3>'+h(D.session)+' at a glance</h3><div class="vzk"><div><b>'+tot+'</b><small>Students</small></div><div><b>'+D.classes.length+'</b><small>Classes</small></div><div><b>'+D.teachers.filter(function(t){return!t.demo}).length+'</b><small>Teachers</small></div><div><b>'+(A.act.length?avg+'%':'-')+'</b><small>School average</small></div><div><b>'+(A.act.length?ps+'%':'-')+'</b><small>Students at or above 40%</small></div><div><b>'+(at.has?at.pct+'%':'-')+'</b><small>Attendance</small></div></div>'+(f.length?'<ul class="vzf" style="padding-left:18px;margin:8px 0 0">'+f.map(function(x){return'<li>'+x+'</li>'}).join("")+'</ul>':'')+'</div>';
+ var GC={EXC:"var(--g5)",VG:"var(--g4)",G:"var(--g3)",P:"var(--g2)",F:"var(--g1)"},GN={EXC:"Excellent (75+)",VG:"Very good (60-74)",G:"Good (50-59)",P:"Pass (40-49)",F:"Fail (below 40)"};
+ return h0
+ +vzCard("Grades across the whole school",vzPie(Object.keys(dist).map(function(k){return{n:GN[k],v:dist[k],c:GC[k]}}),{t:"Grade spread",l:"students"}),"How many students fall in each overall grade band.")
+ +vzCard("Boys and girls",vzPie([{n:"Boys",v:boys,c:"var(--s1)"},{n:"Girls",v:girls,c:"var(--s2)"},{n:"Sex not set",v:tot-boys-girls,c:"var(--s4)"}],{t:"Enrolment by sex",l:"students"}))
+ +vzCard("Average score by class",vzBar(cl.map(function(x){return x.c}),[{n:"Average %",c:"var(--s1)",v:cl.map(function(x){return x.avg})}],{max:100,f:function(v){return Math.round(v)+"%"},t:"Average by class"}),"Each class's average percentage over the subjects scored.")
+ +vzCard("Pass rate by class",vzBar(cl.map(function(x){return x.c}),[{n:"Students at or above 40%",c:"var(--s3)",v:cl.map(function(x){return x.ps})}],{max:100,f:function(v){return Math.round(v)+"%"},t:"Pass rate by class"}))
+ +anTrendCard(A);
+}
+function anTerms(){
+ var K=arcKeys(),L=[],V=[],P=[];
+ K.forEach(function(k){var v=[];var C=(D.arch[k]||{}).c||{};Object.keys(C).forEach(function(c){Object.keys(C[c]).forEach(function(a){var p=C[c][a]&&C[c][a].p;if(typeof p==="number")v.push(p)})});if(v.length){L.push(k);V.push(anAvg(v));P.push(anPass(v))}});
+ var A=anData(),cur=A.act.map(function(r){return r.pct}),ck=(typeof termKey==="function"?termKey():"Current term");
+ if(cur.length&&L.indexOf(ck)<0){L.push(ck+" (now)");V.push(anAvg(cur));P.push(anPass(cur))}
+ return{L:L,V:V,P:P};
+}
+function anTrendCard(){var T=anTerms();if(T.L.length<2)return vzCard("Progress over the terms",'<p class="note">This chart appears once at least two terms are saved. Save each term under Session report when its scores are final.</p>');
+ return vzCard("Progress over the terms",vzLine(T.L,[{n:"School average %",c:"var(--s1)",v:T.V},{n:"Students at or above 40%",c:"var(--s3)",v:T.P}],{max:100,f:function(v){return Math.round(v)+"%"},t:"School average by term"}))}
+
+function anTopPage(){
+ var A=anData(),h0=anEmpty(A);if(!A.act.length)return h0;
+ var best=D.classes.filter(function(c){return A.cls[c].act.length}).map(function(c){var t=anRank(A.cls[c].act,"pct")[0];return t}),
+ o=h0+anTop("Best 5 students in the whole school",A.act,"pct",5,"Ranked by average percentage over the subjects each student was scored in. Students tied on the same average share a position.");
+ o+='<div class="card vz"><h3>Best student in each class</h3>'+best.map(function(x){return'<div class="vzr"><span class="n"><b>'+h(x.s.name)+'</b><small>'+h(x.c)+'</small></span><span class="b"><i style="width:'+Math.min(100,x.pct)+'%"></i></span><span class="v">'+x.pct+'%</span></div>'}).join("")+'</div>';
+ A.levels.forEach(function(lv){var l=A.act.filter(function(r){return r.lv===lv});if(l.length)o+=anTop("Best 5 students in all of "+lv,l,"pct",5,"Across every arm of "+h(lv)+": "+D.classes.filter(function(c){return anLevel(c)===lv}).map(h).join(", ")+".")});
+ D.classes.forEach(function(c){var l=A.cls[c].act;if(l.length)o+=anTop("Best 5 students in "+c,l,"pct",5)});
+ o+=anBySubject(A);return o;
+}
+function anBySubject(A){
+ var sc=ANX.sc,sv=ANX.sv,opts2="";
+ if(sc==="level"){if(A.levels.indexOf(sv)<0)sv=A.levels[0]||""}else if(sc==="class"){if(D.classes.indexOf(sv)<0)sv=D.classes[0]||""}else sv="";
+ var ctl='<div class="card noprint"><h3>Best 5 students in each subject</h3><div class="row"><div><label for="anSc">Compare students in</label><select id="anSc" onchange="ANX.sc=this.value;ANX.sv=\'\';render()"><option value="school"'+(sc==="school"?" selected":"")+'>The whole school</option><option value="level"'+(sc==="level"?" selected":"")+'>A level (all arms)</option><option value="class"'+(sc==="class"?" selected":"")+'>One class</option></select></div>'+(sc==="school"?"":'<div><label for="anSv">'+(sc==="level"?"Level":"Class")+'</label><select id="anSv" onchange="ANX.sv=this.value;render()">'+opts(sc==="level"?A.levels:D.classes,sv)+'</select></div>')+'</div></div>';
+ var out=ctl;
+ A.sj.forEach(function(x){var e=x.e.filter(function(z){return sc==="school"||(sc==="level"?z.lv===sv:z.c===sv)}).map(function(z){return{name:z.s.name,c:z.c,p:z.p}});
+  if(!e.length)return;out+=anTop(x.sj+" – best 5",e,"p",5)});
+ return out;
+}
+
+function anSubj(){
+ var A=anData(),o=anEmpty(A);if(!A.sj.length)return o;
+ var S=A.sj.slice().sort(function(a,b){return b.avg-a.avg}),L=S.map(function(x){return x.sj});
+ o+=vzCard("Average score by subject",vzBar(L,[{n:"Average %",c:"var(--s1)",v:S.map(function(x){return x.avg})}],{max:100,f:function(v){return Math.round(v)+"%"},t:"Average by subject"}),"Highest to lowest. Averages are percentages of the maximum score.");
+ o+=vzCard("Pass rate by subject",vzBar(L,[{n:"Scored 40% or more",c:"var(--s3)",v:S.map(function(x){return x.ps})}],{max:100,f:function(v){return Math.round(v)+"%"},t:"Pass rate by subject"}));
+ var CL=D.classes.filter(function(c){return A.cls[c].act.length}),M=S.map(function(x){return CL.map(function(c){var v=x.e.filter(function(z){return z.c===c}).map(function(z){return z.p});return v.length?Math.round(anAvg(v)):null})});
+ o+=vzCard("Subject by class",vzHeat(L,CL,M),"Find which subject is weak in which class.");
+ o+='<div class="card vz"><h3>Subjects ranked</h3><div class="tw"><table><tr><th>#</th><th>Subject</th><th>Average</th><th>Pass rate</th><th>Highest</th><th>Lowest</th><th>Scored</th></tr>'+S.map(function(x,i){var v=x.e.map(function(z){return z.p});return'<tr><td>'+(i+1)+'</td><td>'+h(x.sj)+'</td><td>'+x.avg+'%</td><td>'+x.ps+'%</td><td>'+Math.max.apply(null,v)+'%</td><td>'+Math.min.apply(null,v)+'%</td><td>'+x.n+'</td></tr>'}).join("")+'</table></div></div>';
+ return o+anBySubject(A);
+}
+
+function anCls(){
+ var A=anData(),o=anEmpty(A),C=D.classes.filter(function(c){return A.cls[c].act.length});
+ o+=vzCard("Students in each class",vzBar(D.classes,[{n:"Boys",c:"var(--s1)",v:D.classes.map(function(c){return A.cls[c].m})},{n:"Girls",c:"var(--s2)",v:D.classes.map(function(c){return A.cls[c].f})}],{t:"Enrolment by class"}));
+ if(!C.length)return o;
+ var GC=[["EXC","Excellent","var(--g5)"],["VG","Very good","var(--g4)"],["G","Good","var(--g3)"],["P","Pass","var(--g2)"],["F","Fail","var(--g1)"]],dd={};
+ C.forEach(function(c){var d={EXC:0,VG:0,G:0,P:0,F:0};A.cls[c].act.forEach(function(r){d[gr(r.pct)]++});dd[c]=d});
+ o+=vzCard("Grade mix in each class",vzStack(C,GC.map(function(g){return{n:g[1],c:g[2],v:C.map(function(c){return dd[c][g[0]]})}}),{t:"Grade mix by class"}),"Each bar is 100% of the scored students in that class.");
+ o+=vzCard("Boys against girls: average score",vzBar(C,[{n:"Boys",c:"var(--s1)",v:C.map(function(c){return anAvg(A.cls[c].act.filter(function(r){return r.sex==="M"}).map(function(r){return r.pct}))})},{n:"Girls",c:"var(--s2)",v:C.map(function(c){return anAvg(A.cls[c].act.filter(function(r){return r.sex==="F"}).map(function(r){return r.pct}))})}],{max:100,f:function(v){return Math.round(v)+"%"},t:"Boys and girls average by class"}));
+ var LV=A.levels.filter(function(l){return A.act.some(function(r){return r.lv===l})});
+ if(LV.length>1)o+=vzCard("Level against level",vzBar(LV,[{n:"Average %",c:"var(--s1)",v:LV.map(function(l){return anAvg(A.act.filter(function(r){return r.lv===l}).map(function(r){return r.pct}))})},{n:"Pass rate %",c:"var(--s3)",v:LV.map(function(l){return anPass(A.act.filter(function(r){return r.lv===l}).map(function(r){return r.pct}))})}],{max:100,f:function(v){return Math.round(v)+"%"},t:"Levels compared"}));
+ o+='<div class="card vz"><h3>Class table</h3><div class="tw"><table><tr><th>Class</th><th>Students</th><th>Average</th><th>Pass rate</th><th>Best student</th><th>Needs support</th></tr>'+C.map(function(c){var r=A.cls[c].act,b=anRank(r,"pct")[0];return'<tr><td>'+h(c)+'</td><td>'+A.cls[c].n+'</td><td>'+anAvg(r.map(function(x){return x.pct}))+'%</td><td>'+anPass(r.map(function(x){return x.pct}))+'%</td><td>'+h(b.s.name)+' ('+b.pct+'%)</td><td>'+r.filter(function(x){return x.pct<40}).length+'</td></tr>'}).join("")+'</table></div></div>';
+ return o;
+}
+
+function anTrend(){
+ var T=anTerms(),o="";
+ o+=anTrendCard();
+ var K=arcKeys();
+ if(K.length&&D.classes.length<=8){
+  var L=K.slice(),ser=[],ci=0;
+  D.classes.forEach(function(c){var v=K.map(function(k){var C=((D.arch[k]||{}).c||{})[c];if(!C)return null;var a=Object.keys(C).map(function(x){return C[x].p}).filter(function(p){return typeof p==="number"});return a.length?anAvg(a):null});if(v.some(function(x){return x!==null}))ser.push({n:c,c:vzCol(ci++),v:v})});
+  if(ser.length&&L.length>1)o+=vzCard("Each class term by term",vzLine(L,ser,{max:100,f:function(v){return Math.round(v)+"%"},t:"Class averages by term"}));
+ }
+ /* improvement since the last saved term */
+ var A=anData(),prev=K.filter(function(k){return typeof termKey!=="function"||k!==termKey()}).pop();
+ if(prev&&A.act.length){
+  var P=((D.arch[prev]||{}).c)||{},ch=[];
+  A.act.forEach(function(r){var p=(P[r.c]||{})[r.s.adm];if(p&&typeof p.p==="number")ch.push({name:r.s.name,c:r.c,d:r2(r.pct-p.p),now:r.pct})});
+  if(ch.length){ch.sort(function(a,b){return b.d-a.d});
+   var row=function(x){return'<div class="vzr"><span class="n"><b>'+h(x.name)+'</b><small>'+h(x.c)+' · now '+x.now+'%</small></span><span class="v" style="width:70px;color:'+(x.d>=0?"var(--s6)":"var(--bad)")+'">'+(x.d>0?"+":"")+x.d+'</span></div>'};
+   o+='<div class="card vz"><h3>Most improved since '+h(prev)+'</h3><p class="note">Change in average percentage points.</p>'+ch.slice(0,5).map(row).join("")+'</div><div class="card vz"><h3>Biggest drop since '+h(prev)+'</h3>'+ch.slice(-5).reverse().map(row).join("")+'</div>'}
+ }
+ return o;
+}
+
+function anAttAll(){
+ var days={},p=0,n=0,per=0;
+ Object.keys(D.att||{}).forEach(function(k){var r=D.att[k],d=k.split("|")[1],o=days[d]=days[d]||{p:0,n:0};Object.keys(r).forEach(function(a){o.n++;n++;if(r[a]==="P"){o.p++;p++}})});
+ return{has:n>0,pct:n?Math.round(p*100/n):0,days:days,n:n};
+}
+function anAtt(){
+ var at=anAttAll();if(!at.has)return'<div class="card"><p class="note">No attendance has been recorded yet. Teachers mark it under Attendance.</p></div>';
+ var C=D.classes.map(function(c){return{c:c,a:attStat(c)}}).filter(function(x){return x.a.has}),
+ ds=Object.keys(at.days).sort().slice(-30),o='<div class="card vz"><h3>Attendance</h3><div class="vzk"><div><b>'+at.pct+'%</b><small>School attendance</small></div><div><b>'+Object.keys(at.days).length+'</b><small>School days recorded</small></div></div></div>';
+ o+=vzCard("Attendance by class",vzBar(C.map(function(x){return x.c}),[{n:"Present %",c:"var(--s3)",v:C.map(function(x){return x.a.pct})}],{max:100,f:function(v){return Math.round(v)+"%"},t:"Attendance by class"}));
+ o+=vzCard("Daily attendance, last "+ds.length+" days",vzLine(ds,[{n:"Present %",c:"var(--s1)",v:ds.map(function(d){return pgPct(at.days[d].p,at.days[d].n)})}],{max:100,f:function(v){return Math.round(v)+"%"},t:"Daily attendance"}));
+ var low=[];C.forEach(function(x){x.a.st.forEach(function(s){var p=x.a.per[s.adm];if(p.d&&pgPct(p.p,p.d)<75)low.push({s:s,c:x.c,v:pgPct(p.p,p.d),abs:p.d-p.p})})});low.sort(function(a,b){return a.v-b.v});
+ o+='<div class="card vz"><h3>Students below 75% attendance ('+low.length+')</h3>'+(low.length?'<div class="tw"><table><tr><th>Student</th><th>Class</th><th>Present</th><th>Days absent</th></tr>'+low.slice(0,60).map(function(x){return'<tr><td>'+h(x.s.name)+'</td><td>'+h(x.c)+'</td><td style="color:var(--bad)">'+x.v+'%</td><td>'+x.abs+'</td></tr>'}).join("")+'</table></div>':'<p class="note">None. Every student is at 75% or above.</p>')+'</div>';
+ return o;
+}
+
+function anHelp(){
+ var A=anData(),o=anEmpty(A);if(!A.act.length)return o;
+ var R=A.act.map(function(r){var f=Object.keys(r.sp).filter(function(s){return r.sp[s]<40});return{s:r.s,c:r.c,pct:r.pct,f:f}}).filter(function(x){return x.pct<50||x.f.length>=3}).sort(function(a,b){return a.pct-b.pct});
+ var bad=R.filter(function(x){return x.pct<40}).length;
+ o+='<div class="card vz"><h3>Students who need support</h3><p class="note">Listed when the overall average is below 50%, or when three or more subjects are below 40%. Lowest average first.</p><div class="vzk"><div><b>'+R.length+'</b><small>On this list</small></div><div><b>'+bad+'</b><small>Average below 40%</small></div><div><b>'+(R.length-bad)+'</b><small>Borderline (40-49%)</small></div></div>'+(R.length?'<div class="tw"><table><tr><th>Student</th><th>Class</th><th>Average</th><th>Subjects below 40%</th></tr>'+R.slice(0,80).map(function(x){return'<tr><td>'+h(x.s.name)+'</td><td>'+h(x.c)+'</td><td style="color:'+(x.pct<40?"var(--bad)":"var(--ink)")+'">'+x.pct+'%</td><td>'+(x.f.length?h(x.f.join(", ")):'-')+'</td></tr>'}).join("")+'</table></div>'+(R.length>80?'<p class="note">Showing the first 80.</p>':''):'<p class="note">Nobody is below the line. Well done.</p>')+'</div>';
+ var cnt={};A.ent.forEach(function(e){if(e.p<40)cnt[e.sj]=(cnt[e.sj]||0)+1});var K=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a]}).slice(0,10);
+ if(K.length)o+=vzCard("Subjects with the most failures",vzBar(K,[{n:"Students below 40%",c:"var(--s8)",v:K.map(function(k){return cnt[k]})}],{t:"Failures by subject"}),"Where extra lessons would help most.");
+ return o;
+}
+
+function anTch(){
+ var T=(D.teachers||[]).filter(function(t){return!t.demo&&(t.assign||[]).length}),R=[];
+ T.forEach(function(t){var v=[],cl={},sj={},st=0;(t.assign||[]).forEach(function(a){cl[a.c]=1;sj[a.s]=1;var rows=D.scores[a.c+"|"+a.s]&&Object.keys(D.scores[a.c+"|"+a.s]).length?calc(a.c,a.s).filter(function(o){return o.total>0}):[];st+=D.students.filter(function(s){return s.cls===a.c}).length;rows.forEach(function(o){v.push(mvPct(o))})});
+  R.push({t:t,n:(t.assign||[]).length,cl:Object.keys(cl).length,sj:Object.keys(sj).length,st:st,avg:v.length?anAvg(v):null,ps:v.length?anPass(v):null,sc:v.length})});
+ if(!R.length)return'<div class="card"><p class="note">No teachers have been given classes and subjects yet.</p></div>';
+ var W=R.filter(function(x){return x.avg!==null}).sort(function(a,b){return b.avg-a.avg});
+ var o='<div class="card vz"><h3>Teachers</h3><p class="note">Average and pass rate are for the classes and subjects each teacher teaches. They reflect the whole class result, not the teacher alone: class size, level and subject difficulty all matter.</p></div>';
+ if(W.length)o+=vzCard("Average result in the classes each teacher teaches",vzBar(W.map(function(x){return x.t.name}),[{n:"Average %",c:"var(--s1)",v:W.map(function(x){return x.avg})}],{max:100,f:function(v){return Math.round(v)+"%"},t:"Results by teacher"}));
+ o+=vzCard("Teaching load",vzBar(R.map(function(x){return x.t.name}),[{n:"Class-subject assignments",c:"var(--s7)",v:R.map(function(x){return x.n})}],{t:"Teaching load"}));
+ o+='<div class="card vz"><h3>Teacher table</h3><div class="tw"><table><tr><th>Teacher</th><th>Assignments</th><th>Classes</th><th>Subjects</th><th>Students taught</th><th>Average</th><th>Pass rate</th></tr>'+R.map(function(x){return'<tr><td>'+h(x.t.name)+'</td><td>'+x.n+'</td><td>'+x.cl+'</td><td>'+x.sj+'</td><td>'+x.st+'</td><td>'+(x.avg===null?'-':x.avg+'%')+'</td><td>'+(x.ps===null?'-':x.ps+'%')+'</td></tr>'}).join("")+'</table></div></div>';
+ return o;
+}
+
+function anFee(){
+ if(SCH.fees===false)return feeOffCard();
+ var F=fees(),byC={},tot={d:0,q:0},o="";
+ D.classes.forEach(function(c){byC[c]={d:0,q:0}});
+ D.students.forEach(function(s){var r=feRow(F,s),c=byC[s.cls]=byC[s.cls]||{d:0,q:0};c.d+=r.d;c.q+=r.q;tot.d+=r.d;tot.q+=r.q});
+ var L=Object.keys(byC).sort(),tx=acAll(D.txn).filter(function(t){return t.sess===D.session&&!t.void&&t.k==="pay"}),ex=acAll(D.exp).filter(function(t){return t.sess===D.session&&!t.void}),
+ spent=acSum(ex,function(t){return t.k!=="inc"}),oinc=acSum(ex,function(t){return t.k==="inc"}),got=acSum(tx,function(){return true});
+ o+='<div class="card vz"><h3>Fees and money: '+h(D.session)+'</h3><div class="vzk"><div><b>'+naira(tot.d)+'</b><small>Fees expected</small></div><div><b>'+naira(tot.q)+'</b><small>Collected (incl. waivers)</small></div><div><b>'+naira(Math.max(0,tot.d-tot.q))+'</b><small>Still owing</small></div><div><b>'+(tot.d?Math.round(tot.q*100/tot.d):0)+'%</b><small>Collection rate</small></div><div><b>'+naira(spent)+'</b><small>Spent</small></div></div></div>';
+ o+=vzCard("Paid and still owing",vzPie([{n:"Collected",v:tot.q,c:"var(--s1)"},{n:"Still owing",v:Math.max(0,tot.d-tot.q),c:"var(--s2)"}],{f:naira,c:(tot.d?Math.round(tot.q*100/tot.d):0)+"%",l:"collected",t:"Fees paid and owing"}));
+ o+=vzCard("Expected against collected, by class",vzBar(L,[{n:"Expected",c:"var(--s1)",v:L.map(function(c){return byC[c].d})},{n:"Collected",c:"var(--s2)",v:L.map(function(c){return byC[c].q})}],{f:vzFmt,u:" naira",t:"Fees by class"}));
+ var mo={};tx.forEach(function(t){var m=(t.d||"").slice(0,7);if(m)mo[m]=(mo[m]||0)+t.amt});var ML=Object.keys(mo).sort();
+ if(ML.length)o+=vzCard("Fees received each month",vzLine(ML,[{n:"Received",c:"var(--s1)",v:ML.map(function(m){return mo[m]})}],{f:vzFmt,u:" naira",t:"Monthly receipts"}));
+ var cat={};ex.forEach(function(t){if(t.k!=="inc")cat[t.cat||"Other"]=(cat[t.cat||"Other"]||0)+t.amt});var CK=Object.keys(cat).sort(function(a,b){return cat[b]-cat[a]}),pi=CK.slice(0,7).map(function(k,i){return{n:k,v:cat[k],c:vzCol(i)}}),rest=CK.slice(7).reduce(function(a,k){return a+cat[k]},0);if(rest)pi.push({n:"Other heads",v:rest,c:"var(--mute)"});
+ if(pi.length)o+=vzCard("Where the money went",vzPie(pi,{f:naira,c:vzFmt(spent),l:"naira spent",t:"Spending by head"}));
+ o+=vzCard("Money in against money out",vzBar(["Fees received","Other income","Spent"],[{n:"Naira",c:"var(--s1)",v:[got,oinc,spent]}],{f:vzFmt,u:" naira",t:"Income and spending"}),"Full books are under Accounts: cash book, income and expenditure, budget.");
+ return o;
+}
+
+function anCbt(){
+ var R=Object.keys(D.cbtr||{}).map(function(k){return D.cbtr[k]}),o="";
+ var Q=D.quizzes||[],at=D.attempts||[];
+ o+='<div class="card vz"><h3>Quizzes and CBT practice</h3><div class="vzk"><div><b>'+Q.length+'</b><small>Quizzes set</small></div><div><b>'+at.length+'</b><small>Quiz attempts</small></div><div><b>'+R.length+'</b><small>BECE / NECO practice tests taken</small></div><div><b>'+(R.length?anAvg(R.map(function(r){return r.n?r.score*100/r.n:0})):'-')+(R.length?'%':'')+'</b><small>Practice average</small></div></div></div>';
+ if(!R.length)return o+'<div class="card"><p class="note">No BECE or NECO practice tests have been taken yet.</p></div>';
+ var by={};R.forEach(function(r){var k=r.sub;(by[k]=by[k]||[]).push(r.n?r.score*100/r.n:0)});var K=Object.keys(by).sort(function(a,b){return anAvg(by[b])-anAvg(by[a])});
+ o+=vzCard("Practice average by subject",vzBar(K,[{n:"Average %",c:"var(--s7)",v:K.map(function(k){return anAvg(by[k])})}],{max:100,f:function(v){return Math.round(v)+"%"},t:"CBT average by subject"}));
+ o+=vzCard("Tests taken by subject",vzBar(K,[{n:"Tests",c:"var(--s3)",v:K.map(function(k){return by[k].length})}],{t:"Practice tests by subject"}));
+ var st={};R.forEach(function(r){var s=st[r.adm]=st[r.adm]||{name:r.name,v:[],c:""};s.v.push(r.n?r.score*100/r.n:0)});
+ var stu=Object.keys(st).map(function(a){var x=st[a],s=D.students.filter(function(z){return z.adm===a})[0];return{name:x.name,c:s?s.cls:"",p:anAvg(x.v),k:x.v.length}});
+ o+='<div class="card vz"><h3>Top 5 practice students</h3><p class="note">By average over all practice tests taken.</p>'+anTopRows(stu.map(function(x){return{name:x.name,c:x.c+" · "+x.k+" tests",p:x.p}}),"p",5)+'</div>';
+ return o;
+}
+
+function analytics(){
+ if(!ANX.v)ANX.v="over";
+ var V={over:anOver,top:anTopPage,subj:anSubj,cls:anCls,trend:anTrend,att:anAtt,help:anHelp,tch:anTch,fee:anFee,cbt:anCbt};
+ if(ANX.v==="fee"&&SCH.fees===false)ANX.v="over";
+ var f=V[ANX.v]||anOver,body;
+ try{body=f()}catch(e){body='<div class="card"><p class="note">This page could not be drawn: '+h(e.message)+'</p></div>'}
+ return anTabs()+body;
+}
+/* ==== ANALYTICS-PLUS-END ==== */
+</script>
 </body></html>
